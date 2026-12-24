@@ -72,6 +72,7 @@ class SubtitleDetector {
 
         val w = bitmap.width.toFloat().coerceAtLeast(1f)
         val h = bitmap.height.toFloat().coerceAtLeast(1f)
+        val isPortrait = bitmap.height > bitmap.width
         val results = mutableListOf<DetectedSubtitle>()
 
         for (block in visionText.textBlocks) {
@@ -90,6 +91,12 @@ class SubtitleDetector {
             if (region.bottom <= 0.06f || region.top >= 0.94f ||
                 region.right <= 0.05f || region.left >= 0.95f
             ) {
+                continue
+            }
+
+            // In portrait mode, keep OCR inside the top video player area
+            // to avoid reading titles, buttons, comments, and recommended feeds.
+            if (isPortrait && region.bottom > 0.38f) {
                 continue
             }
 
