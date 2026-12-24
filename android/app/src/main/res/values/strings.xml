@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ViNext Dub</string>
+    <string name="subtitle_tagline">Quét phụ đề trực tiếp • Dịch offline • Lồng tiếng đa nhân vật</string>
+    <string name="notification_channel_name">ViNext Dub Service</string>
+    <string name="notification_channel_desc">Dịch và lồng tiếng phụ đề theo thời gian thực</string>
+    <string name="notification_title">ViNext Dub đang hoạt động</string>
+    <string name="notification_text">Đang quét phụ đề và lồng tiếng Việt</string>
+    <string name="action_stop">Dừng</string>
+    <string name="action_download">Tải gói</string>
+    <string name="action_delete">Xóa gói</string>
+    <string name="btn_start_dub">BẮT ĐẦU LỒNG TIẾNG</string>
+    <string name="btn_stop_dub">DỪNG LỒNG TIẾNG</string>
+    <string name="status_idle">Sẵn sàng</string>
+    <string name="status_granted">Đã cấp</string>
+    <string name="status_missing">Chưa cấp</string>
+    <string name="msg_projection_denied">Bạn chưa cấp quyền ghi màn hình.</string>
+    <string name="msg_grant_permissions_first">Vui lòng cấp quyền Hiển thị trên ứng dụng khác và Ghi âm trước.</string>
+    <string name="section_permissions">Kiểm tra 4 quyền (1 chạm)</string>
+    <string name="section_source_lang">Ngôn ngữ phụ đề gốc</string>
+    <string name="section_packs">Gói dịch Offline (ML Kit)</string>
+    <string name="perm_overlay">Hiển thị trên ứng dụng khác</string>
+    <string name="perm_audio">Ghi âm / Bắt âm nội bộ</string>
+    <string name="perm_notify">Thông báo</string>
+    <string name="perm_battery">Không giới hạn pin</string>
+    <string name="btn_open">Mở</string>
+    <string name="menu_title">ViNext Dub • Menu nhanh</string>
+    <string name="menu_speed">Tốc độ đọc</string>
+    <string name="menu_duck">Âm lượng video gốc khi lồng tiếng</string>
+    <string name="btn_oled_black">Tắt đèn màn hình (OLED Black Screen)</string>
+    <string name="btn_close">Đóng</string>
+    <string name="oled_hint">Chạm đúp để mở khóa màn hình</string>
+</resources>
