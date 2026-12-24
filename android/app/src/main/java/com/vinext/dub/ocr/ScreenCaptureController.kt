@@ -92,6 +92,7 @@ class ScreenCaptureController(
      * for FrameDiff. Caller must recycle the returned Bitmap when done.
      */
     fun captureFrame(): Pair<Bitmap, ByteArray>? {
+        ensureOrientationSynced()
         val reader = imageReader ?: return null
         val image = reader.acquireLatestImage() ?: return null
         return try {
