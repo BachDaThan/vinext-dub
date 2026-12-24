@@ -36,6 +36,7 @@ class ScreenCaptureController(
     private var handler: Handler? = null
     private var imageReader: ImageReader? = null
     private var virtualDisplay: VirtualDisplay? = null
+    private var projectionCallback: MediaProjection.Callback? = null
 
     init {
         val rawW = metrics.widthPixels.coerceAtLeast(1)
@@ -50,11 +51,21 @@ class ScreenCaptureController(
         }
     }
 
-    fun start() {
+    fun start(onProjectionStopped: (() -> Unit)? = null) {
         val thread = HandlerThread("ViNextCaptureThread", Process.THREAD_PRIORITY_LESS_FAVORABLE)
         thread.start()
         handlerThread = thread
-        handler = Handler(thread.looper)
+        val bgHandler = Handler(thread.looper)
+        handler = bgHandler
+
+        // Android 14+ requires registering a MediaProjection.Callback before createVirtualDisplay.
+        val callback = object : MediaProjection.Callback() {
+            override fun onStop() {
+                onProjectionStopped?.invoke()
+            }
+        }
+        projectionCallback = callback
+        mediaProjection.registerCallback(callback, bgHandler)
 
         val reader = ImageReader.newInstance(
             captureWidth,
@@ -72,7 +83,7 @@ class ScreenCaptureController(
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             reader.surface,
             null,
-            handler
+            bgHandler
         )
     }
 
@@ -129,6 +140,14 @@ class ScreenCaptureController(
     }
 
     fun release() {
+        projectionCallback?.let { cb ->
+            try {
+                mediaProjection.unregisterCallback(cb)
+            } catch (_: Throwable) {
+            }
+        }
+        projectionCallback = null
+
         try {
             virtualDisplay?.release()
         } catch (_: Throwable) {
