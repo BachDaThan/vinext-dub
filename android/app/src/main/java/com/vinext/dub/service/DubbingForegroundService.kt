@@ -125,12 +125,17 @@ class DubbingForegroundService : Service() {
             }
 
             ACTION_TOGGLE_SCAN -> {
-                val current = DubState.state.value.isScanningActive
-                DubState.update { it.copy(isScanningActive = !current) }
-                if (current) {
+                val wasActive = DubState.state.value.isScanningActive
+                val newActive = !wasActive
+                DubState.update { it.copy(isScanningActive = newActive) }
+                if (!newActive) {
                     ttsEngine.stop()
                     speechQueue.clear()
                     duckingController.restore()
+                } else {
+                    // Reset dedupe state so resuming immediately reads the current subtitle
+                    lastSubtitleText = ""
+                    frameDiff.reset()
                 }
             }
 

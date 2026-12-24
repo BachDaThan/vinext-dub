@@ -123,7 +123,7 @@ class FloatingOverlayService : Service() {
             }
         )
         val activeNow = !DubState.state.value.isScanningActive
-        icon.setImageResource(if (activeNow) R.drawable.ic_play else R.drawable.ic_stop)
+        icon.setImageResource(if (activeNow) R.drawable.ic_dub else R.drawable.ic_stop)
     }
 
     @SuppressLint("InflateParams")
