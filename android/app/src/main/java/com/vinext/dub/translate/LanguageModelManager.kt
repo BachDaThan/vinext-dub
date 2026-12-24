@@ -19,6 +19,7 @@ class LanguageModelManager {
     private val modelManager = RemoteModelManager.getInstance()
 
     val supportedPacks: List<LanguagePack> = listOf(
+        LanguagePack("vi", "Tiếng Việt (Vietsub sẵn - không dịch)", TranslateLanguage.ENGLISH),
         LanguagePack("en", "Tiếng Anh -> Tiếng Việt", TranslateLanguage.ENGLISH),
         LanguagePack("zh", "Tiếng Trung -> Tiếng Việt", TranslateLanguage.CHINESE),
         LanguagePack("ja", "Tiếng Nhật -> Tiếng Việt", TranslateLanguage.JAPANESE),
