@@ -175,7 +175,7 @@ class DubbingForegroundService : Service() {
         DubState.update {
             it.copy(
                 isServiceRunning = true,
-                isScanningActive = true
+                isScanningActive = false
             )
         }
 
