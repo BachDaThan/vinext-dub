@@ -150,12 +150,22 @@ class DubbingForegroundService : Service() {
         mediaProjection = projection
 
         val capture = ScreenCaptureController(this, projection)
-        capture.start()
-        captureController = capture
+        try {
+            capture.start(onProjectionStopped = { stopSelf() })
+            captureController = capture
+        } catch (e: Throwable) {
+            capture.release()
+            throw e
+        }
 
-        val monitor = PlaybackPitchMonitor(projection)
-        monitor.start()
-        pitchMonitor = monitor
+        // AudioPlaybackCapture is optional on some OEM ROMs; never crash the whole service if blocked
+        try {
+            val monitor = PlaybackPitchMonitor(projection)
+            monitor.start()
+            pitchMonitor = monitor
+        } catch (_: Throwable) {
+            pitchMonitor = null
+        }
 
         DubState.update {
             it.copy(
