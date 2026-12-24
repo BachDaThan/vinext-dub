@@ -60,6 +60,10 @@ class FloatingOverlayService : Service() {
         }
 
         val icon = view.findViewById<ImageView>(R.id.ivBubbleIcon)
+        // Start paused by default so home screen text is not read immediately
+        icon.setImageResource(
+            if (DubState.state.value.isScanningActive) R.drawable.ic_dub else R.drawable.ic_stop
+        )
         var initialX = 0
         var initialY = 0
         var touchX = 0f
@@ -123,7 +127,7 @@ class FloatingOverlayService : Service() {
             }
         )
         val activeNow = !DubState.state.value.isScanningActive
-        icon.setImageResource(if (activeNow) R.drawable.ic_play else R.drawable.ic_stop)
+        icon.setImageResource(if (activeNow) R.drawable.ic_dub else R.drawable.ic_stop)
     }
 
     @SuppressLint("InflateParams")
