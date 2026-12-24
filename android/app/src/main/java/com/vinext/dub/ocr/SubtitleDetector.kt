@@ -86,6 +86,18 @@ class SubtitleDetector {
                 bottom = (box.bottom / h).coerceIn(0f, 1f)
             )
 
+            // Ignore system status bar, navigation bar, and edge UI cutouts
+            if (region.bottom <= 0.06f || region.top >= 0.94f ||
+                region.right <= 0.05f || region.left >= 0.95f
+            ) {
+                continue
+            }
+
+            // Ignore standalone clock / battery / status bar tokens (e.g. "08:59", "96%", "LTE")
+            if (isSystemStatusNoise(text)) {
+                continue
+            }
+
             if (logoBlacklist.observeAndIsBlacklisted(text, region, nowMs)) {
                 continue
             }
@@ -95,6 +107,14 @@ class SubtitleDetector {
         }
 
         return results.sortedBy { it.region.top }
+    }
+
+    private fun isSystemStatusNoise(text: String): Boolean {
+        val t = text.trim()
+        if (t.length <= 2) return true
+        return Regex("""^\d{1,2}:\d{2}(\s?[AP]M)?$""", RegexOption.IGNORE_CASE).matches(t) ||
+            Regex("""^\d{1,3}%$""").matches(t) ||
+            Regex("""^(VoLTE|LTE|4G|5G|Wi-?Fi)$""", RegexOption.IGNORE_CASE).matches(t)
     }
 
     fun resetBlacklist() {
