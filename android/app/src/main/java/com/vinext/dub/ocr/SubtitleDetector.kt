@@ -119,6 +119,13 @@ class SubtitleDetector {
     private fun isSystemStatusNoise(text: String): Boolean {
         val t = text.trim()
         if (t.length <= 2) return true
+        if (t.contains("bit.ly/", ignoreCase = true) ||
+            t.contains("http://", ignoreCase = true) ||
+            t.contains("https://", ignoreCase = true) ||
+            t.contains("www.", ignoreCase = true)
+        ) {
+            return true
+        }
         return Regex("""^\d{1,2}:\d{2}(\s?[AP]M)?$""", RegexOption.IGNORE_CASE).matches(t) ||
             Regex("""^\d{1,3}%$""").matches(t) ||
             Regex("""^(VoLTE|LTE|4G|5G|Wi-?Fi)$""", RegexOption.IGNORE_CASE).matches(t)
