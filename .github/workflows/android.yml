@@ -37,14 +37,31 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           set -euo pipefail
-          if [ -z "${EXISTING_KEYSTORE}" ]; then
-            echo "KEYSTORE_BASE64 not found. Generating a new release keystore in /tmp..."
+          KEYSTORE_PATH="/tmp/release.jks"
+          NEED_GENERATE="false"
+
+          if [ -z "${EXISTING_KEYSTORE}" ] || [ -z "${EXISTING_STORE_PASS}" ] || [ -z "${EXISTING_KEY_ALIAS}" ] || [ -z "${EXISTING_KEY_PASS}" ]; then
+            echo "One or more signing secrets are missing. Generating a new release keystore..."
+            NEED_GENERATE="true"
+          else
+            printf '%s' "${EXISTING_KEYSTORE}" | tr -d '\r\n ' | base64 -d > "${KEYSTORE_PATH}" || NEED_GENERATE="true"
+            if [ "${NEED_GENERATE}" = "false" ]; then
+              if ! keytool -list -keystore "${KEYSTORE_PATH}" -storepass "${EXISTING_STORE_PASS}" -alias "${EXISTING_KEY_ALIAS}" >/dev/null 2>&1; then
+                echo "Existing keystore cannot be opened with current secrets. Regenerating..."
+                NEED_GENERATE="true"
+              fi
+            fi
+          fi
+
+          if [ "${NEED_GENERATE}" = "true" ]; then
+            rm -f "${KEYSTORE_PATH}"
             KEY_ALIAS="vinext-dub-release"
+            # Use identical store and key password for PKCS12 compatibility on JDK 17+
             KEYSTORE_PASSWORD=$(openssl rand -base64 24 | tr -d '\n/+=' | head -c 24)
-            KEY_PASSWORD=$(openssl rand -base64 24 | tr -d '\n/+=' | head -c 24)
-            KEYSTORE_PATH="/tmp/release.jks"
+            KEY_PASSWORD="${KEYSTORE_PASSWORD}"
 
             keytool -genkeypair -v \
+              -storetype PKCS12 \
               -keystore "${KEYSTORE_PATH}" \
               -alias "${KEY_ALIAS}" \
               -keyalg RSA \
