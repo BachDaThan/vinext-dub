@@ -72,6 +72,7 @@ class SubtitleDetector {
 
         val w = bitmap.width.toFloat().coerceAtLeast(1f)
         val h = bitmap.height.toFloat().coerceAtLeast(1f)
+        val isPortrait = bitmap.height > bitmap.width
         val results = mutableListOf<DetectedSubtitle>()
 
         for (block in visionText.textBlocks) {
@@ -86,6 +87,24 @@ class SubtitleDetector {
                 bottom = (box.bottom / h).coerceIn(0f, 1f)
             )
 
+            // Ignore system status bar, navigation bar, and edge UI cutouts
+            if (region.bottom <= 0.06f || region.top >= 0.94f ||
+                region.right <= 0.05f || region.left >= 0.95f
+            ) {
+                continue
+            }
+
+            // In portrait mode, keep OCR inside the top video player area
+            // to avoid reading titles, buttons, comments, and recommended feeds.
+            if (isPortrait && region.bottom > 0.38f) {
+                continue
+            }
+
+            // Ignore standalone clock / battery / status bar tokens (e.g. "08:59", "96%", "LTE")
+            if (isSystemStatusNoise(text)) {
+                continue
+            }
+
             if (logoBlacklist.observeAndIsBlacklisted(text, region, nowMs)) {
                 continue
             }
@@ -95,6 +114,21 @@ class SubtitleDetector {
         }
 
         return results.sortedBy { it.region.top }
+    }
+
+    private fun isSystemStatusNoise(text: String): Boolean {
+        val t = text.trim()
+        if (t.length <= 2) return true
+        if (t.contains("bit.ly/", ignoreCase = true) ||
+            t.contains("http://", ignoreCase = true) ||
+            t.contains("https://", ignoreCase = true) ||
+            t.contains("www.", ignoreCase = true)
+        ) {
+            return true
+        }
+        return Regex("""^\d{1,2}:\d{2}(\s?[AP]M)?$""", RegexOption.IGNORE_CASE).matches(t) ||
+            Regex("""^\d{1,3}%$""").matches(t) ||
+            Regex("""^(VoLTE|LTE|4G|5G|Wi-?Fi)$""", RegexOption.IGNORE_CASE).matches(t)
     }
 
     fun resetBlacklist() {
