@@ -28,9 +28,13 @@ class ScreenCaptureController(
     }
 
     // Half-Res ~540p capture to cut memory bandwidth and OCR latency
-    val captureWidth: Int
-    val captureHeight: Int
-    private val densityDpi: Int = metrics.densityDpi
+    @Volatile
+    var captureWidth: Int = 540
+        private set
+    @Volatile
+    var captureHeight: Int = 960
+        private set
+    private var densityDpi: Int = metrics.densityDpi
 
     private var handlerThread: HandlerThread? = null
     private var handler: Handler? = null
@@ -39,15 +43,47 @@ class ScreenCaptureController(
     private var projectionCallback: MediaProjection.Callback? = null
 
     init {
+        recomputeDimensions()
+    }
+
+    private fun recomputeDimensions(): Boolean {
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+        densityDpi = metrics.densityDpi
         val rawW = metrics.widthPixels.coerceAtLeast(1)
         val rawH = metrics.heightPixels.coerceAtLeast(1)
         val targetShortEdge = 540
+        val newW: Int
+        val newH: Int
         if (rawW <= rawH) {
-            captureWidth = targetShortEdge
-            captureHeight = ((rawH.toFloat() / rawW) * targetShortEdge).toInt().coerceAtLeast(1)
+            newW = targetShortEdge
+            newH = ((rawH.toFloat() / rawW) * targetShortEdge).toInt().coerceAtLeast(1)
         } else {
-            captureHeight = targetShortEdge
-            captureWidth = ((rawW.toFloat() / rawH) * targetShortEdge).toInt().coerceAtLeast(1)
+            newH = targetShortEdge
+            newW = ((rawW.toFloat() / rawH) * targetShortEdge).toInt().coerceAtLeast(1)
+        }
+        val changed = (newW != captureWidth || newH != captureHeight)
+        captureWidth = newW
+        captureHeight = newH
+        return changed
+    }
+
+    private fun ensureOrientationSynced() {
+        val vd = virtualDisplay ?: return
+        if (!recomputeDimensions()) return
+        val oldReader = imageReader
+        val newReader = ImageReader.newInstance(
+            captureWidth,
+            captureHeight,
+            PixelFormat.RGBA_8888,
+            2
+        )
+        imageReader = newReader
+        vd.resize(captureWidth, captureHeight, densityDpi)
+        vd.setSurface(newReader.surface)
+        try {
+            oldReader?.close()
+        } catch (_: Throwable) {
         }
     }
 
