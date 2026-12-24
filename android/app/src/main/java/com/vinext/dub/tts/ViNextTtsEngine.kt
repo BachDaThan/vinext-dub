@@ -84,7 +84,8 @@ class ViNextTtsEngine(
         val params = Bundle().apply {
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume.coerceIn(0.0f, 1.0f))
         }
-        engine.speak(text, TextToSpeech.QUEUE_ADD, params, utteranceId)
+        // QUEUE_FLUSH cuts off stale previous lines immediately so speech stays synced with the video
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
     }
 
     fun stop() {
