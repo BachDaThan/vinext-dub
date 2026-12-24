@@ -8,11 +8,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.BatteryManager
+import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.vinext.dub.R
 import com.vinext.dub.ViNextDubApp
 import com.vinext.dub.audio.PlaybackPitchMonitor
@@ -106,11 +109,13 @@ class DubbingForegroundService : Service() {
                 @Suppress("DEPRECATION")
                 val data = intent.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
                 if (resultCode == Activity.RESULT_OK && data != null) {
-                    val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
-                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                    } else {
-                        0
+                    val fgsType = when {
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
+                                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                        else -> 0
                     }
                     ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), fgsType)
                     startPipeline(resultCode, data)
