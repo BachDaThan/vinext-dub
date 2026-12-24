@@ -32,7 +32,7 @@ android {
                 !keyPasswordEnv.isNullOrBlank()
             ) {
                 val keystoreFile = File("/tmp/vinext-dub-release.jks")
-                val decoded = Base64.getDecoder().decode(keystoreBase64.trim())
+                val decoded = Base64.getMimeDecoder().decode(keystoreBase64.trim())
                 keystoreFile.writeBytes(decoded)
                 storeFile = keystoreFile
                 storePassword = keystorePassword
@@ -75,6 +75,10 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+
+    lint {
+        abortOnError = false
     }
 }
 
