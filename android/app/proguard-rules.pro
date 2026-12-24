@@ -2,4 +2,10 @@
 -dontwarn com.google.mlkit.**
 -keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
--keepattributes *Annotation*
+-keep class com.google.android.odml.** { *; }
+-dontwarn com.google.android.odml.**
+-dontwarn javax.annotation.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn org.checkerframework.**
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
