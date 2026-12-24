@@ -96,7 +96,7 @@ class SubtitleDetector {
 
             // In portrait mode, keep OCR inside the top video player area
             // to avoid reading titles, buttons, comments, and recommended feeds.
-            if (isPortrait && region.bottom > 0.38f) {
+            if (isPortrait && region.bottom > 0.32f) {
                 continue
             }
 
