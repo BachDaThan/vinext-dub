@@ -223,7 +223,11 @@ class DubbingForegroundService : Service() {
                 val archetypes = speakerMatcher.assignDistinctForOverlap(splitLines.size, f0Hz)
 
                 splitLines.forEachIndexed { idx, line ->
-                    val translated = translator.translateOffline(line, prefs.sourceLanguageCode)
+                    val translated = if (prefs.sourceLanguageCode.equals("vi", ignoreCase = true)) {
+                        line
+                    } else {
+                        translator.translateOffline(line, prefs.sourceLanguageCode)
+                    }
                     if (translated.isBlank()) return@forEachIndexed
 
                     val role = block.role
