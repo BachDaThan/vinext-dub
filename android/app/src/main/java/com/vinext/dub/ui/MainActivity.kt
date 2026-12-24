@@ -276,7 +276,12 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.btn_start_dub)
                 }
                 tvRuntimeStatus.text = if (st.isServiceRunning) {
-                    "Đang chạy • ${st.captureIntervalMs}ms • ${String.format("%.1f", st.batteryTempCelsius)}°C"
+                    val base = "Đang chạy • Quét mỗi ${st.captureIntervalMs}ms • ${String.format("%.1f", st.batteryTempCelsius)}°C"
+                    if (st.lastTranslatedText.isNotBlank()) {
+                        "$base\n${st.activeSpeakerLabel}: ${st.lastTranslatedText}"
+                    } else {
+                        base
+                    }
                 } else {
                     getString(R.string.status_idle)
                 }
