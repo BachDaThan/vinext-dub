@@ -106,7 +106,13 @@ class DubbingForegroundService : Service() {
                 @Suppress("DEPRECATION")
                 val data = intent.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
                 if (resultCode == Activity.RESULT_OK && data != null) {
-                    startForeground(NOTIFICATION_ID, buildNotification())
+                    val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                    } else {
+                        0
+                    }
+                    ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), fgsType)
                     startPipeline(resultCode, data)
                 } else {
                     stopSelf()
